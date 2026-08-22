@@ -1,0 +1,39 @@
+# Documento do desafio (não publicar no repositório público)
+teste_prático_c_ou_go_+_angular.pdf
+*.pdf
+
+# Artefatos de orientação do Claude Code (uso local)
+docs/superpowers/
+.claude/
+CLAUDE.md
+AGENTS.md
+
+# Segredos
+.env
+.env.local
+*.user
+appsettings.Development.json
+
+# .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.nupkg
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+
+# SO
+.DS_Store
+Thumbs.db
