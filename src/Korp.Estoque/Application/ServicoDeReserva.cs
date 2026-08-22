@@ -7,7 +7,7 @@ namespace Korp.Estoque.Application;
 
 public sealed class ServicoDeReserva(EstoqueDbContext contexto, ILogger<ServicoDeReserva> logger)
 {
-    private const int TentativasPorConflito = 3;
+    private const int TentativasPorConflito = 5;
 
     /// <summary>
     /// Debita o saldo dos produtos de uma nota, em uma única transação.
