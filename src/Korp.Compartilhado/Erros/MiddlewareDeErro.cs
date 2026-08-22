@@ -52,8 +52,11 @@ public static class MiddlewareDeErro
                         = propriedade.GetValue(dominio);
 
             contexto.Response.StatusCode = status;
-            contexto.Response.ContentType = "application/problem+json";
-            await contexto.Response.WriteAsJsonAsync(problema);
+            // O contentType vai no proprio WriteAsJsonAsync: atribuir
+            // Response.ContentType antes nao adianta, o serializador o
+            // sobrescreve com application/json.
+            await contexto.Response.WriteAsJsonAsync(
+                problema, options: null, contentType: "application/problem+json");
         }));
 
     private static string TituloPara(int status) => status switch

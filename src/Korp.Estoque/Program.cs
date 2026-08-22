@@ -1,5 +1,8 @@
+using FluentValidation;
 using Korp.Compartilhado.Erros;
 using Korp.Compartilhado.Observabilidade;
+using Korp.Estoque.Api;
+using Korp.Estoque.Application;
 using Korp.Estoque.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -18,6 +21,7 @@ builder.Services.AddDbContext<EstoqueDbContext>(opcoes =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddProblemDetails();
+builder.Services.AddValidatorsFromAssemblyContaining<CriarProdutoValidador>();
 
 var app = builder.Build();
 
@@ -30,6 +34,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", servico = "estoque" }));
+app.MapEndpointsDeProduto();
 
 // Migrations aplicadas no startup: um `docker compose up` deixa o sistema pronto.
 if (!app.Environment.IsEnvironment("Testing"))
