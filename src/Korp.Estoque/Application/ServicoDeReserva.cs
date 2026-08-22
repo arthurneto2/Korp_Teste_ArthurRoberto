@@ -55,6 +55,55 @@ public sealed class ServicoDeReserva(EstoqueDbContext contexto, ILogger<ServicoD
         }
     }
 
+    /// <summary>
+    /// Compensação: devolve ao estoque o que uma reserva debitou. Idempotente —
+    /// se já houver crédito para a chave, nada acontece. Chamado pelo
+    /// Faturamento quando a impressão falha após o débito.
+    /// </summary>
+    public async Task Cancelar(string idempotencyKey, CancellationToken ct)
+    {
+        await using var transacao = await contexto.Database.BeginTransactionAsync(ct);
+
+        // O crédito é gravado com a chave sufixada, para não colidir com o
+        // índice UNIQUE do débito. A verificação precisa procurar o sufixo.
+        var jaEstornada = await contexto.Movimentacoes
+            .AnyAsync(m => m.IdempotencyKey == $"{idempotencyKey}:estorno", ct);
+
+        if (jaEstornada)
+        {
+            logger.LogInformation("Reserva {Chave} já estornada — nada a fazer.", idempotencyKey);
+            return;
+        }
+
+        var debitos = await contexto.Movimentacoes
+            .Where(m => m.IdempotencyKey == idempotencyKey && m.Tipo == TipoDeMovimentacao.Debito)
+            .ToListAsync(ct);
+
+        if (debitos.Count == 0)
+        {
+            logger.LogInformation("Reserva {Chave} não existe — nada a compensar.", idempotencyKey);
+            return;
+        }
+
+        var ids = debitos.Select(d => d.ProdutoId).ToList();
+        var produtos = await contexto.Produtos.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
+
+        foreach (var debito in debitos)
+        {
+            produtos[debito.ProdutoId].Creditar(debito.Quantidade);
+            contexto.Movimentacoes.Add(MovimentacaoEstoque.Credito(
+                debito.ProdutoId, debito.Quantidade,
+                $"{idempotencyKey}:estorno", debito.NotaFiscalId));
+        }
+
+        await contexto.SaveChangesAsync(ct);
+        await transacao.CommitAsync(ct);
+
+        logger.LogInformation(
+            "Reserva {Chave} compensada: {Quantidade} itens estornados.",
+            idempotencyKey, debitos.Count);
+    }
+
     private async Task<ReservaResposta> ExecutarDebito(
         string idempotencyKey, ReservaRequisicao requisicao, CancellationToken ct)
     {

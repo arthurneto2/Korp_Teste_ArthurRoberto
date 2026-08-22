@@ -29,6 +29,15 @@ public static class EndpointsDeReserva
             return Results.Ok(await servico.Reservar(chave, requisicao, ct));
         });
 
+        grupo.MapDelete("/{idempotencyKey}", async (
+            string idempotencyKey,
+            ServicoDeReserva servico,
+            CancellationToken ct) =>
+        {
+            await servico.Cancelar(idempotencyKey, ct);
+            return Results.NoContent();
+        });
+
         return app;
     }
 
