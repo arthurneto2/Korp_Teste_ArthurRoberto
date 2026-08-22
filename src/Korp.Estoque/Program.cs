@@ -22,6 +22,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddProblemDetails();
 builder.Services.AddValidatorsFromAssemblyContaining<CriarProdutoValidador>();
+builder.Services.AddScoped<ServicoDeReserva>();
 
 var app = builder.Build();
 
@@ -35,6 +36,7 @@ app.UseSwaggerUI();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", servico = "estoque" }));
 app.MapEndpointsDeProduto();
+app.MapEndpointsDeReserva();
 
 // Migrations aplicadas no startup: um `docker compose up` deixa o sistema pronto.
 if (!app.Environment.IsEnvironment("Testing"))
