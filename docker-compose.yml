@@ -33,6 +33,25 @@ services:
       timeout: 3s
       retries: 10
 
+  estoque-service:
+    build:
+      context: .
+      dockerfile: src/Korp.Estoque/Dockerfile
+    container_name: korp-estoque
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Estoque: "Host=postgres-estoque;Port=5432;Database=${POSTGRES_ESTOQUE_DB:-estoque};Username=${POSTGRES_ESTOQUE_USER:-korp};Password=${POSTGRES_ESTOQUE_PASSWORD:-korp}"
+    ports:
+      - "5001:8080"
+    depends_on:
+      postgres-estoque:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
 volumes:
   dados-estoque:
   dados-faturamento:
