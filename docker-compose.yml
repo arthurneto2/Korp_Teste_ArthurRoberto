@@ -1,0 +1,38 @@
+services:
+  postgres-estoque:
+    image: postgres:16-alpine
+    container_name: korp-postgres-estoque
+    environment:
+      POSTGRES_DB: ${POSTGRES_ESTOQUE_DB:-estoque}
+      POSTGRES_USER: ${POSTGRES_ESTOQUE_USER:-korp}
+      POSTGRES_PASSWORD: ${POSTGRES_ESTOQUE_PASSWORD:-korp}
+    ports:
+      - "5433:5432"
+    volumes:
+      - dados-estoque:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ESTOQUE_USER:-korp} -d ${POSTGRES_ESTOQUE_DB:-estoque}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-faturamento:
+    image: postgres:16-alpine
+    container_name: korp-postgres-faturamento
+    environment:
+      POSTGRES_DB: ${POSTGRES_FATURAMENTO_DB:-faturamento}
+      POSTGRES_USER: ${POSTGRES_FATURAMENTO_USER:-korp}
+      POSTGRES_PASSWORD: ${POSTGRES_FATURAMENTO_PASSWORD:-korp}
+    ports:
+      - "5434:5432"
+    volumes:
+      - dados-faturamento:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_FATURAMENTO_USER:-korp} -d ${POSTGRES_FATURAMENTO_DB:-faturamento}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dados-estoque:
+  dados-faturamento:
