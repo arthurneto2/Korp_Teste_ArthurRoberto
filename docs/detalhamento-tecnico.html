@@ -514,30 +514,31 @@ ul.limpa li strong { color: var(--ink); }
 
   <header class="head">
     <div class="head-top">
-      <span class="eyebrow">Sistema de Notas Fiscais &middot; Entregas 1 e 2 de 4</span>
-      <span class="chip">71 testes verdes</span>
+      <span class="eyebrow">Sistema de Notas Fiscais &middot; Entregas 1 a 3 de 4</span>
+      <span class="chip">87 testes verdes</span>
     </div>
-    <h1>Estoque e Faturamento</h1>
+    <h1>Estoque, Faturamento e a tela</h1>
     <p class="lede">
-      Dois serviços com bancos separados e uma única operação que atravessa os
-      dois: imprimir uma nota fiscal baixa o saldo do estoque. Não existe transação
-      que valha nos dois bancos ao mesmo tempo — este documento é sobre o que foi
-      colocado no lugar dela.
+      Dois serviços com bancos separados, uma interface Angular, e uma única
+      operação que atravessa os três: imprimir uma nota fiscal baixa o saldo do
+      estoque. Não existe transação que valha nos dois bancos ao mesmo tempo —
+      este documento é sobre o que foi colocado no lugar dela, e sobre o que a
+      tela precisa dizer quando ela falha.
     </p>
   </header>
 
   <dl class="ficha">
     <div>
       <dt>Testes</dt>
-      <dd>71<small>/71</small></dd>
+      <dd>87<small>/87</small></dd>
     </div>
     <div>
-      <dt>Produção</dt>
+      <dt>Backend</dt>
       <dd>1.950<small>linhas</small></dd>
     </div>
     <div>
-      <dt>Testes</dt>
-      <dd>1.593<small>linhas</small></dd>
+      <dt>Frontend</dt>
+      <dd>1.451<small>linhas</small></dd>
     </div>
     <div>
       <dt>Endpoints</dt>
@@ -545,11 +546,11 @@ ul.limpa li strong { color: var(--ink); }
     </div>
     <div>
       <dt>Containers</dt>
-      <dd>5<small>healthy</small></dd>
+      <dd>6<small>healthy</small></dd>
     </div>
     <div>
       <dt>Commits</dt>
-      <dd>22</dd>
+      <dd>35</dd>
     </div>
   </dl>
 
@@ -589,13 +590,13 @@ ul.limpa li strong { color: var(--ink); }
             </marker>
           </defs>
 
-          <text class="svg-tag" x="20" y="24">PLANO 3 &middot; PENDENTE</text>
+          <text class="svg-tag" x="20" y="24" fill="var(--accent)">PLANO 3 &middot; ENTREGUE</text>
           <text class="svg-tag" x="250" y="24" fill="var(--accent)">PLANO 2 &middot; ENTREGUE</text>
           <text class="svg-tag" x="620" y="24" fill="var(--accent)">PLANO 1 &middot; ENTREGUE</text>
 
-          <rect class="svg-box-ghost" x="20" y="38" width="180" height="62" rx="7"></rect>
+          <rect class="svg-box-live" x="20" y="38" width="180" height="62" rx="7"></rect>
           <text class="svg-title" x="110" y="65" text-anchor="middle">Angular</text>
-          <text class="svg-label" x="110" y="84" text-anchor="middle">interface do usuário</text>
+          <text class="svg-label" x="110" y="84" text-anchor="middle">interface &middot; :4200</text>
 
           <rect class="svg-box-live" x="250" y="38" width="200" height="62" rx="7"></rect>
           <text class="svg-title" x="350" y="65" text-anchor="middle">Faturamento</text>
@@ -605,7 +606,7 @@ ul.limpa li strong { color: var(--ink); }
           <text class="svg-title" x="750" y="65" text-anchor="middle">Estoque</text>
           <text class="svg-label" x="750" y="84" text-anchor="middle">produtos e saldo &middot; :5001</text>
 
-          <line class="svg-flow" x1="200" y1="69" x2="244" y2="69" marker-end="url(#a1)"></line>
+          <line class="svg-flow-live" x1="200" y1="69" x2="244" y2="69" marker-end="url(#a1a)"></line>
 
           <path class="svg-flow-live" d="M 450 56 L 614 56" marker-end="url(#a1a)"></path>
           <text class="svg-label" x="532" y="48" text-anchor="middle" fill="var(--accent)">POST /reservas</text>
@@ -1505,6 +1506,351 @@ saldo final: 7</pre>
   </section>
 
   <div class="parte">
+    <span class="num">Parte 3</span>
+    <span class="nome">A interface</span>
+    <span class="resumo">Angular 22, e o que a tela precisa dizer quando algo falha</span>
+  </div>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Decisão central &middot; 1 de 3</span>
+      <h2>O erro é traduzido uma vez só</h2>
+    </div>
+
+    <div class="col stack">
+      <p>
+        Nenhum componente da aplicação faz <code>catchError</code>. Um interceptor
+        converte todo <code>ProblemDetails</code> em um <code>ErroDaApi</code> tipado — com
+        código estável, mensagem pronta e os números do conflito — e é isso que chega
+        ao componente. A consequência prática: adicionar uma tela nova não significa
+        reescrever tratamento de erro, e a mensagem que o usuário lê é a mesma que o
+        backend decidiu.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 900 260" role="img" aria-label="Uma requisição atravessa três interceptors: o de correlation ID injeta o cabeçalho, o de carregamento liga a barra de progresso e o de erro traduz a resposta. Na volta, o ProblemDetails vira um ErroDaApi tipado antes de chegar ao componente.">
+          <defs>
+            <marker id="p4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <polygon points="0,1 10,5 0,9" fill="currentColor"></polygon>
+            </marker>
+            <marker id="p4c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <polygon points="0,1 10,5 0,9" fill="var(--crit)"></polygon>
+            </marker>
+          </defs>
+
+          <text class="svg-tag" x="352" y="34">INTERCEPTORS</text>
+          <path d="M 348 42 L 348 50 L 762 50 L 762 42" fill="none" stroke="var(--line-2)" stroke-width="1.5"></path>
+
+          <rect class="svg-box" x="12" y="64" width="136" height="68" rx="7"></rect>
+          <text class="svg-title" x="80" y="92" text-anchor="middle">Componente</text>
+          <text class="svg-label" x="80" y="112" text-anchor="middle">nunca vê HTTP</text>
+
+          <rect class="svg-box" x="180" y="64" width="136" height="68" rx="7"></rect>
+          <text class="svg-title" x="248" y="92" text-anchor="middle">Serviço</text>
+          <text class="svg-label" x="248" y="112" text-anchor="middle">única fronteira</text>
+
+          <rect class="svg-box" x="348" y="64" width="130" height="68" rx="7"></rect>
+          <text class="svg-title" x="413" y="92" text-anchor="middle">correlation</text>
+          <text class="svg-label" x="413" y="112" text-anchor="middle">um id por chamada</text>
+
+          <rect class="svg-box" x="490" y="64" width="130" height="68" rx="7"></rect>
+          <text class="svg-title" x="555" y="92" text-anchor="middle">carregamento</text>
+          <text class="svg-label" x="555" y="112" text-anchor="middle">barra global</text>
+
+          <rect class="svg-box-live" x="632" y="64" width="130" height="68" rx="7"></rect>
+          <text class="svg-title" x="697" y="92" text-anchor="middle">erro</text>
+          <text class="svg-label" x="697" y="112" text-anchor="middle">traduz a resposta</text>
+
+          <rect class="svg-box-ghost" x="794" y="64" width="94" height="68" rx="7"></rect>
+          <text class="svg-title" x="841" y="92" text-anchor="middle">gateway</text>
+          <text class="svg-label" x="841" y="112" text-anchor="middle">:8080</text>
+
+          <line class="svg-flow" x1="150" y1="98" x2="176" y2="98" marker-end="url(#p4a)"></line>
+          <line class="svg-flow" x1="318" y1="98" x2="344" y2="98" marker-end="url(#p4a)"></line>
+          <line class="svg-flow" x1="480" y1="98" x2="486" y2="98" marker-end="url(#p4a)"></line>
+          <line class="svg-flow" x1="622" y1="98" x2="628" y2="98" marker-end="url(#p4a)"></line>
+          <line class="svg-flow" x1="764" y1="98" x2="790" y2="98" marker-end="url(#p4a)"></line>
+
+          <path class="svg-flow-crit" d="M 841 134 L 841 176 L 80 176 L 80 138" marker-end="url(#p4c)"></path>
+          <text class="svg-label svg-crit-text" x="460" y="168" text-anchor="middle">ProblemDetails &rarr; ErroDaApi(codigo, mensagem, disponivel, solicitado)</text>
+
+          <text class="svg-tag" x="12" y="222">O COMPONENTE DECIDE O QUE MOSTRAR &mdash; N&Atilde;O O QUE O ERRO SIGNIFICA</text>
+        </svg>
+      </div>
+      <figcaption>
+        A ordem do registro importa: o correlation ID entra na ida, e o tratamento de
+        erro é o mais externo, para enxergar tudo o que voltar. O mesmo identificador
+        aparece nos logs do Faturamento e do Estoque — um clique é rastreável ponta a ponta.
+      </figcaption>
+    </figure>
+
+    <div class="col stack">
+      <p>
+        <code>ErroDaApi.ehRetentavel</code> concentra a única decisão de apresentação que
+        depende do status: <code>503</code>, <code>504</code> e falha de conexão sugerem tentar de
+        novo mais tarde, e a notificação fica mais tempo na tela. Saldo insuficiente não —
+        insistir não muda o resultado.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Decisão central &middot; 2 de 3</span>
+      <h2>Quando reenviar a mesma chave</h2>
+    </div>
+
+    <div class="col stack">
+      <p>
+        O botão Imprimir gera uma chave de idempotência por tentativa do usuário. A
+        pergunta difícil não é quando gerá-la — é <strong>quando reaproveitá-la</strong>.
+      </p>
+      <p>
+        O desenho inicial reenviava a mesma chave em qualquer nova tentativa após falha,
+        no raciocínio de que o débito poderia ter ocorrido. Dirigir a aplicação com o
+        Estoque derrubado mostrou que isso trava o usuário: o Faturamento responde
+        <code>409 impressao_falhou_anteriormente</code>, porque aquela tentativa já foi
+        compensada e encerrada no ledger. O botão nunca mais funcionava sem recarregar a página.
+      </p>
+      <p>
+        A distinção correta não é entre sucesso e falha, e sim entre <strong>resultado
+        conhecido e desconhecido</strong>:
+      </p>
+    </div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>O que aconteceu</th>
+            <th>O débito ocorreu?</th>
+            <th>Próxima tentativa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Impressão concluída</td>
+            <td>sim, e a nota fechou</td>
+            <td><span class="pill pill-ok">chave descartada</span> o botão fica desabilitado</td>
+          </tr>
+          <tr>
+            <td>O Faturamento respondeu um erro</td>
+            <td>não — ele compensou antes de responder</td>
+            <td><span class="pill pill-accent">chave nova</span> a tentativa anterior está encerrada</td>
+          </tr>
+          <tr>
+            <td>A resposta nunca chegou <code>(status 0)</code></td>
+            <td><strong>não dá para saber</strong></td>
+            <td><span class="pill pill-warn">mesma chave</span> o ledger do backend deduplica</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col stack">
+      <p>
+        É o único caso em que a chave sobrevive — e é exatamente o caso em que ela
+        importa. Nos outros, o backend já sabe o desfecho e reusar a chave só produziria
+        um conflito.
+      </p>
+      <h3>O duplo clique</h3>
+      <p>
+        O botão desabilita no mesmo instante do clique e só reabilita quando a requisição
+        termina, então o segundo clique não chega a virar requisição. Verificado com um
+        duplo clique real na interface: saldo 10 caiu para 8, não para 6. A trava da
+        tela é conveniência; a garantia continua sendo a chave primária no ledger do
+        Faturamento.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Decisão central &middot; 3 de 3</span>
+      <h2>Os ciclos de vida, e por que cada um</h2>
+    </div>
+
+    <div class="col stack">
+      <p>
+        Os quatro estão em uso, e nenhum por obrigação: cada um resolve algo que os
+        outros não resolveriam no momento certo.
+      </p>
+    </div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Gancho</th>
+            <th>Onde</th>
+            <th>Por que ali, e não em outro lugar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rota">ngOnInit</td>
+            <td>páginas de produtos, notas e nota</td>
+            <td>carga inicial. O construtor deve apenas injetar dependências — efeito colateral ali dificulta o teste e surpreende quem lê</td>
+          </tr>
+          <tr>
+            <td class="rota">ngAfterViewInit</td>
+            <td>produtos, nota</td>
+            <td>é o primeiro momento em que os <code>@ViewChild</code> existem; ligar <code>MatSort</code> e <code>MatPaginator</code> no <code>ngOnInit</code> encontraria <code>undefined</code></td>
+          </tr>
+          <tr>
+            <td class="rota">ngOnDestroy</td>
+            <td>página de produtos</td>
+            <td>encerra o <code>Subject</code> da busca. Sem isso o fluxo continuaria vivo depois que a tela saiu</td>
+          </tr>
+          <tr>
+            <td class="rota">ngOnChanges</td>
+            <td>linha de item</td>
+            <td>a projeção &ldquo;saldo 10 → 8&rdquo; depende de dois <code>@Input</code> que mudam de forma independente; recalcular na mudança é mais barato que recalcular a cada verificação</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col stack">
+      <h3>RxJS onde há assincronia real</h3>
+      <p>
+        O estado local vive em <strong>signals</strong>; o RxJS aparece onde existe tempo
+        envolvido. Na busca de produtos, <code>debounceTime</code> evita uma requisição por
+        tecla, <code>distinctUntilChanged</code> ignora o termo repetido, e
+        <code>switchMap</code> cancela a busca anterior — sem ele, a resposta lenta de
+        &ldquo;par&rdquo; poderia chegar depois de &ldquo;parafuso&rdquo; e sobrescrever a lista com
+        o resultado errado.
+      </p>
+      <p>
+        Na tela da nota, <code>forkJoin</code> carrega catálogo e nota em paralelo para a
+        tela renderizar uma vez só. Mas <code>forkJoin</code> é tudo ou nada: com o Estoque
+        fora, uma nota existente aparecia como &ldquo;Nova nota fiscal&rdquo;. Existe hoje um
+        <strong>modo degradado</strong> — se o conjunto falha, a nota é buscada sozinha no
+        Faturamento, que continua no ar. Uma tela pode ficar incompleta; ela não pode mentir.
+      </p>
+      <p>
+        <code>takeUntilDestroyed</code> encerra as assinaturas junto com o componente. Ele
+        precisa do <code>DestroyRef</code> capturado em campo: dentro do <code>ngOnInit</code>,
+        que não é contexto de injeção, não há como encontrá-lo sozinho.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Superfície</span>
+      <h2>As telas</h2>
+    </div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rota</th>
+            <th>O que faz</th>
+            <th>Detalhe que importa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rota">/produtos</td>
+            <td>catálogo com busca, ordenação, paginação e CRUD em diálogo</td>
+            <td>código e saldo ficam travados na edição — saldo só muda por impressão</td>
+          </tr>
+          <tr>
+            <td class="rota">/notas</td>
+            <td>lista com filtro por status, impressão na linha e acesso ao PDF</td>
+            <td>a linha impressa é atualizada no lugar, sem recarregar a lista</td>
+          </tr>
+          <tr>
+            <td class="rota">/notas/nova</td>
+            <td>montagem da nota com <code>FormArray</code> de itens</td>
+            <td>o mesmo produto não pode entrar em duas linhas — a opção aparece desabilitada</td>
+          </tr>
+          <tr>
+            <td class="rota">/notas/:id</td>
+            <td>detalhe, edição e impressão</td>
+            <td>nota fechada ou em processamento entra em somente leitura</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col stack">
+      <p>
+        Componentes <strong>standalone</strong>, control flow <code>@if</code>/<code>@for</code>,
+        TypeScript em modo estrito e nenhum <code>any</code>. As páginas são carregadas sob
+        demanda: o bundle inicial não carrega a tela de produtos para quem só quer ver notas.
+      </p>
+      <p>
+        Em produção o nginx serve a aplicação e repassa <code>/api/</code> ao gateway, então
+        frontend e API compartilham origem e <strong>não existe CORS</strong>. Em
+        desenvolvimento, o <code>proxy.conf.json</code> do <code>ng serve</code> faz o mesmo papel.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Verificação</span>
+      <h2>O que os 16 testes cobrem — e o que só a tela provou</h2>
+    </div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Grupo</th>
+            <th class="num">Testes</th>
+            <th>O que prova</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Interceptor de erro</td>
+            <td class="num">4</td>
+            <td>tradução do <code>ProblemDetails</code>, marcação do que é retentável, resposta que não é JSON, falha de conexão</td>
+          </tr>
+          <tr>
+            <td>Serviço de produtos</td>
+            <td class="num">3</td>
+            <td>montagem da URL e o debounce que descarta a busca anterior</td>
+          </tr>
+          <tr>
+            <td>Botão de impressão</td>
+            <td class="num">7</td>
+            <td>bloqueio por status, header de idempotência, chave mantida quando a resposta não chega e chave nova quando o servidor respondeu</td>
+          </tr>
+          <tr>
+            <td>Shell</td>
+            <td class="num">2</td>
+            <td>navegação e a barra de progresso ligada ao contador de requisições</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col stack">
+      <p>
+        Os oito critérios de conclusão foram verificados <strong>clicando na aplicação</strong>,
+        não só na suíte: criar produto, montar nota, imprimir com o spinner, ver o saldo
+        cair de 10 para 8, dar um duplo clique real e confirmar que caiu 2 e não 4,
+        derrubar o container do Estoque e ver o erro na tela com a nota ainda
+        <code>Aberta</code>, religar e imprimir a mesma nota, abrir o PDF.
+      </p>
+      <p>
+        Sete defeitos apareceram nessa passagem e nenhum deles teria aparecido na suíte:
+        rotas que não resolviam, rótulos de paginação em inglês, notificação sem cor,
+        a tela que mentia com o Estoque fora, a chave de idempotência presa em conflito,
+        o PDF que baixava em vez de abrir, e o container marcado como doente respondendo
+        <code>200</code>. Estão detalhados na seção de desvios.
+      </p>
+    </div>
+  </section>
+
+  <div class="parte">
     <span class="num">Fechamento</span>
     <span class="nome">Onde isso deixa a entrega</span>
     <span class="resumo">requisitos, desvios e o que falta</span>
@@ -1548,8 +1894,8 @@ saldo final: 7</pre>
           </tr>
           <tr>
             <td>Obrigatório 3 &mdash; interface</td>
-            <td><span class="pill pill-warn">Plano 3</span></td>
-            <td>a API está pronta e o gateway já expõe uma origem única</td>
+            <td><span class="pill pill-ok">coberto</span></td>
+            <td>Angular 22 com cadastro de produtos, montagem de notas e o botão de impressão</td>
           </tr>
           <tr>
             <td>Opcional (b) &mdash; IA</td>
@@ -1724,6 +2070,96 @@ saldo final: 7</pre>
 
       <div class="desvio">
         <div class="desvio-cab">
+          <span class="titulo">A chave de idempotência ficava presa em conflito</span>
+          <span class="pill pill-crit">defeito real</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;O botão reenviava a mesma chave em toda
+          nova tentativa após falha. Só que o Faturamento compensa e encerra a tentativa
+          antes de responder — a chave seguinte encontrava o comando marcado como falho e
+          voltava <code>409 impressao_falhou_anteriormente</code>. Com o Estoque fora e
+          religado em seguida, o botão nunca mais funcionava sem recarregar a página.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;A chave sobrevive apenas quando a resposta
+          não chegou — o único caso em que o débito é incerto. Nos demais, o desfecho é
+          conhecido e a tentativa seguinte é nova. Só apareceu clicando no botão com o
+          container do Estoque derrubado.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
+          <span class="titulo">A tela mentia quando o Estoque caía</span>
+          <span class="pill pill-crit">defeito real</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;A página da nota carregava catálogo e nota
+          com <code>forkJoin</code>, que é tudo ou nada. Com o Estoque fora, o catálogo
+          falhava e a nota existente aparecia como &ldquo;Nova nota fiscal&rdquo;.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;Modo degradado: se o conjunto falha, a nota
+          é buscada sozinha no Faturamento, que continua no ar. A tela fica incompleta —
+          o seletor de produtos vazio — mas diz a verdade sobre o documento.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
+          <span class="titulo">Um arquivo de rotas commitado vazio</span>
+          <span class="pill pill-crit">defeito real</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;Um <code>cd</code> que falhou fez o
+          <code>&amp;&amp;</code> engolir a escrita do <code>app.routes.ts</code>. O arquivo foi
+          commitado com a lista vazia do scaffold: a barra superior renderizava e o resto
+          da tela ficava em branco, com <code>NG04002</code> no console.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;Rotas restauradas. Vale registrar como o
+          defeito escapou: o build passou, os testes passaram — nenhum deles navegava. Foi
+          preciso abrir a aplicação.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
+          <span class="titulo">Interface pela metade em inglês</span>
+          <span class="pill pill-warn">ajuste</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;O <code>MatPaginator</code> traz os rótulos
+          em inglês (&ldquo;Items per page&rdquo;), e o snackbar usava tokens <code>--mdc-*</code>
+          que o Material 22 não lê mais — erro e sucesso saíam com a mesma cor neutra.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;<code>MatPaginatorIntl</code> próprio,
+          <code>LOCALE_ID</code> pt-BR registrado, e as cores migradas para os tokens
+          <code>--mat-snack-bar-*</code>.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
+          <span class="titulo">O container saudável marcado como doente</span>
+          <span class="pill pill-warn">ajuste</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;O healthcheck do frontend chamava
+          <code>localhost</code>, que dentro do container resolve primeiro para <code>::1</code>.
+          O nginx escuta só em IPv4, então o container ficava <code>unhealthy</code>
+          respondendo <code>200</code> para o mundo.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;<code>127.0.0.1</code> no healthcheck. O
+          PDF também vinha como <code>attachment</code> e baixava em vez de abrir; passou a
+          ser servido <code>inline</code>, que é o que o ícone da lista promete.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
           <span class="titulo">Versões e assinaturas desatualizadas</span>
           <span class="pill pill-accent">manutenção</span>
         </div>
@@ -1732,6 +2168,13 @@ saldo final: 7</pre>
           ajustado do xUnit v3 para o v2; construtor obsoleto do Testcontainers atualizado;
           <code>FluentAssertions</code> fixado na 7.x, última sob Apache 2.0, para não arrastar questão de
           licença comercial para uma entrega avaliada.
+        </p>
+        <p>
+          No frontend: o Angular 22 exige Node ≥ 24.15 e a máquina tinha 24.8, resolvido com
+          um Node local do projeto; o scaffold gera projeto <strong>zoneless</strong> com
+          Vitest e jsdom, então <code>fakeAsync</code> e os matchers do Jasmine deram lugar a
+          temporizadores reais e aos do Vitest; e o <code>provideAnimationsAsync</code> foi
+          removido porque o Material 22 não instala mais o pacote que ele carrega sob demanda.
         </p>
       </div>
     </div>
@@ -1749,25 +2192,33 @@ saldo final: 7</pre>
       </p>
     </div>
 
-<pre><span class="c"># sobe os cinco containers</span>
+<pre><span class="c"># sobe os seis containers</span>
 cp .env.example .env
 docker compose up -d --build
 
+<span class="c"># a aplicação</span>
+<span class="k">http://localhost:4200</span>
+
 <span class="c"># tudo responde por uma origem só</span>
-curl http://localhost:8080/health
-curl http://localhost:8080/api/estoque/health
-curl http://localhost:8080/api/faturamento/health
+curl http://localhost:4200/api/estoque/health
+curl http://localhost:4200/api/faturamento/health
 
 <span class="c"># Swagger de cada serviço: :5001/swagger e :5002/swagger</span>
 
-<span class="c"># a suíte completa (precisa do SDK .NET 10)</span>
-dotnet test</pre>
+<span class="c"># as suítes (SDK .NET 10 e Node 24.15+)</span>
+dotnet test
+cd frontend &amp;&amp; npx ng test --watch=false</pre>
 
     <div class="col stack">
       <p>
         Os testes de integração sobem seus próprios containers PostgreSQL
         descartáveis, separados dos containers do <code>compose</code> — rodar a suíte não
         interfere no ambiente que estiver no ar.
+      </p>
+      <p>
+        Quem for avaliar não precisa instalar nada além do Docker: o frontend é
+        construído dentro da própria imagem e servido por nginx, e as migrations rodam
+        no startup de cada serviço.
       </p>
     </div>
   </section>
@@ -1779,8 +2230,7 @@ dotnet test</pre>
     </div>
     <div class="col stack">
       <ul class="limpa">
-        <li><strong>Plano 3 — Frontend Angular.</strong> As telas consumindo os dois serviços pelo gateway: catálogo de produtos, montagem da nota, o botão de imprimir e o tratamento visual de cada erro que a API já sabe devolver.</li>
-        <li><strong>Plano 4 — IA, documentação e vídeo.</strong> Criação de nota por linguagem natural, o requisito opcional (b).</li>
+        <li><strong>Plano 4 — IA, documentação e vídeo.</strong> Criação de nota por linguagem natural — o requisito opcional (b), o único que ainda não existe — mais o vídeo de demonstração e a documentação de entrega.</li>
       </ul>
       <h3>O que este backend deliberadamente não faz</h3>
       <p>
@@ -1798,8 +2248,8 @@ dotnet test</pre>
   </section>
 
   <div class="rodape">
-    <span>Sistema de Notas Fiscais &middot; Planos 1 e 2 de 4 &middot; 71 testes verdes na <span class="mono">main</span></span>
-    <span class="mono">.NET 10 &middot; Minimal APIs &middot; EF Core 10 &middot; PostgreSQL 16 &middot; Polly &middot; YARP &middot; QuestPDF &middot; xUnit &middot; Testcontainers &middot; WireMock</span>
+    <span>Sistema de Notas Fiscais &middot; Planos 1 a 3 de 4 &middot; 87 testes verdes na <span class="mono">main</span></span>
+    <span class="mono">.NET 10 &middot; Minimal APIs &middot; EF Core 10 &middot; PostgreSQL 16 &middot; Polly &middot; YARP &middot; QuestPDF &middot; Angular 22 &middot; Material &middot; RxJS &middot; xUnit &middot; Testcontainers &middot; WireMock &middot; Vitest</span>
   </div>
 
 </div>
