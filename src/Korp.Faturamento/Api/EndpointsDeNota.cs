@@ -116,6 +116,7 @@ public static class EndpointsDeNota
 
         grupo.MapGet("/{id:guid}/pdf", async (
             Guid id,
+            HttpContext contextoHttp,
             FaturamentoDbContext contexto,
             GeradorDePdf gerador,
             CancellationToken ct) =>
@@ -127,8 +128,13 @@ public static class EndpointsDeNota
                     "nota_nao_esta_fechada",
                     "O documento só fica disponível após a impressão da nota.");
 
-            return Results.File(
-                gerador.Gerar(nota), "application/pdf", $"nota-{nota.Numero:D6}.pdf");
+            // inline, e não attachment: o ícone da lista promete abrir o
+            // documento, e passar o nome de download ao Results.File faria o
+            // navegador baixá-lo em vez de exibi-lo.
+            contextoHttp.Response.Headers.ContentDisposition =
+                $"inline; filename=\"nota-{nota.Numero:D6}.pdf\"";
+
+            return Results.File(gerador.Gerar(nota), "application/pdf");
         });
 
         return app;

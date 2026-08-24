@@ -1,0 +1,13 @@
+@if (produto) {
+  <span class="descricao">
+    <code>{{ produto.codigo }}</code> — {{ produto.descricao }}
+  </span>
+  @if (saldoProjetado() !== null) {
+    <span class="projecao" [class.insuficiente]="saldoInsuficiente()">
+      saldo {{ produto.saldo }} → {{ saldoProjetado() }}
+      @if (saldoInsuficiente()) { <strong>(insuficiente)</strong> }
+    </span>
+  }
+} @else {
+  <span class="descricao vazia">Selecione um produto</span>
+}

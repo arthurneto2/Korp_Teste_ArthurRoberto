@@ -1,0 +1,72 @@
+<div class="cabecalho-da-pagina">
+  <h1>Notas fiscais</h1>
+  <a mat-flat-button color="primary" routerLink="/notas/nova">
+    <mat-icon>add</mat-icon> Nova nota
+  </a>
+</div>
+
+<mat-button-toggle-group
+  [value]="filtro()"
+  (change)="aplicarFiltro($event.value)"
+  class="filtro"
+>
+  <mat-button-toggle value="">Todas</mat-button-toggle>
+  <mat-button-toggle value="Aberta">Abertas</mat-button-toggle>
+  <mat-button-toggle value="Fechada">Fechadas</mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (carregado() && notas().length === 0) {
+  <p class="vazio">Nenhuma nota fiscal encontrada.</p>
+} @else {
+  <table mat-table [dataSource]="notas()">
+    <ng-container matColumnDef="numero">
+      <th mat-header-cell *matHeaderCellDef>Número</th>
+      <td mat-cell *matCellDef="let nota">
+        <a [routerLink]="['/notas', nota.id]">{{ nota.numero }}</a>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let nota">
+        <span class="etiqueta" [class]="'status-' + nota.status.toLowerCase()">
+          {{ nota.status }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="itens">
+      <th mat-header-cell *matHeaderCellDef>Itens</th>
+      <td mat-cell *matCellDef="let nota">{{ totalDeItens(nota) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="criadoEm">
+      <th mat-header-cell *matHeaderCellDef>Criada em</th>
+      <td mat-cell *matCellDef="let nota">
+        {{ nota.criadoEm | date: 'dd/MM/yyyy HH:mm' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acoes">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let nota" class="acoes">
+        <div class="acoes-conteudo">
+        @if (nota.status === 'Fechada') {
+          <a
+            mat-icon-button
+            [href]="urlDoPdf(nota)"
+            target="_blank"
+            matTooltip="Abrir documento"
+          >
+            <mat-icon>picture_as_pdf</mat-icon>
+          </a>
+        }
+        <app-botao-de-impressao [nota]="nota" (impressa)="aoImprimir($event)" />
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+    <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+  </table>
+}

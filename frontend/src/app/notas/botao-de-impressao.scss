@@ -1,0 +1,10 @@
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 150px;
+}
+
+.spinner {
+  --mdc-circular-progress-active-indicator-color: currentColor;
+}

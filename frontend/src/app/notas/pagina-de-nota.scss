@@ -1,0 +1,12 @@
+.itens { display: flex; flex-direction: column; gap: 0.25rem; }
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 130px minmax(180px, 1fr) 48px;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .item { grid-template-columns: 1fr; }
+}

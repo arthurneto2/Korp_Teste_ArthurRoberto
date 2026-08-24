@@ -97,6 +97,23 @@ services:
       timeout: 3s
       retries: 5
 
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: korp-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway
+    healthcheck:
+      # 127.0.0.1 e nao localhost: dentro do container localhost resolve
+      # primeiro para ::1, e o nginx escuta apenas em IPv4.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
 volumes:
   dados-estoque:
   dados-faturamento:

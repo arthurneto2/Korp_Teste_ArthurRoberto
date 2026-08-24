@@ -37,3 +37,8 @@ npm-debug.log*
 # SO
 .DS_Store
 Thumbs.db
+
+# Angular
+frontend/.angular/
+frontend/dist/
+frontend/node_modules/

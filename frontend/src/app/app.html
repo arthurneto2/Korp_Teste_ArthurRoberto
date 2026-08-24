@@ -1,0 +1,21 @@
+<mat-toolbar color="primary">
+  <span class="titulo">Korp — Notas Fiscais</span>
+  <nav>
+    <a mat-button routerLink="/notas" routerLinkActive="ativo">
+      <mat-icon>receipt_long</mat-icon> Notas
+    </a>
+    <a mat-button routerLink="/produtos" routerLinkActive="ativo">
+      <mat-icon>inventory_2</mat-icon> Produtos
+    </a>
+  </nav>
+</mat-toolbar>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <div class="espaco-da-barra"></div>
+}
+
+<main>
+  <router-outlet />
+</main>
