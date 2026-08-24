@@ -10,6 +10,7 @@ public sealed class NotaFiscalConfiguracao : IEntityTypeConfiguration<NotaFiscal
     {
         builder.ToTable("notas_fiscais");
         builder.HasKey(n => n.Id);
+        builder.Property(n => n.Id).ValueGeneratedNever();
 
         builder.Property(n => n.Numero).IsRequired();
         builder.Property(n => n.Status).HasConversion<int>().IsRequired();

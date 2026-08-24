@@ -62,7 +62,6 @@ namespace Korp.Faturamento.Infrastructure.Migrations
             modelBuilder.Entity("Korp.Faturamento.Domain.ItemDeNota", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -102,7 +101,6 @@ namespace Korp.Faturamento.Infrastructure.Migrations
             modelBuilder.Entity("Korp.Faturamento.Domain.NotaFiscal", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
