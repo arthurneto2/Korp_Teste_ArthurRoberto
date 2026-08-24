@@ -1,4 +1,4 @@
-<title>Serviço de Estoque Korp</title>
+<title>Notas Fiscais Korp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -241,6 +241,43 @@ strong { font-weight: 600; }
 
 section { margin-top: 68px; }
 
+/* ---------- faixa divisoria de parte ---------- */
+
+.parte {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  max-width: var(--wide);
+  margin: 90px auto 0;
+  padding-bottom: 13px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.parte .num {
+  font-family: var(--f-mono);
+  font-size: .705rem;
+  font-weight: 500;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.parte .nome {
+  font-family: var(--f-display);
+  font-size: clamp(1.25rem, 2.6vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -.018em;
+}
+
+.parte .resumo {
+  font-size: .875rem;
+  color: var(--ink-3);
+  margin-left: auto;
+}
+
+.parte + section { margin-top: 34px; }
+
 .sec-head {
   display: flex;
   flex-direction: column;
@@ -477,48 +514,55 @@ ul.limpa li strong { color: var(--ink); }
 
   <header class="head">
     <div class="head-top">
-      <span class="eyebrow">Sistema de Notas Fiscais &middot; Entrega 1 de 4</span>
-      <span class="chip">37 testes verdes</span>
+      <span class="eyebrow">Sistema de Notas Fiscais &middot; Entregas 1 e 2 de 4</span>
+      <span class="chip">71 testes verdes</span>
     </div>
-    <h1>Serviço de Estoque</h1>
+    <h1>Estoque e Faturamento</h1>
     <p class="lede">
-      O serviço que guarda os produtos e arbitra o saldo. É ele que o Faturamento
-      vai consultar, no Plano 2, toda vez que uma nota fiscal for impressa — e é
-      ele que precisa dizer &ldquo;não&rdquo; quando duas notas disputam a última unidade.
+      Dois serviços com bancos separados e uma única operação que atravessa os
+      dois: imprimir uma nota fiscal baixa o saldo do estoque. Não existe transação
+      que valha nos dois bancos ao mesmo tempo — este documento é sobre o que foi
+      colocado no lugar dela.
     </p>
   </header>
 
   <dl class="ficha">
     <div>
       <dt>Testes</dt>
-      <dd>37<small>/37</small></dd>
+      <dd>71<small>/71</small></dd>
     </div>
     <div>
       <dt>Produção</dt>
-      <dd>822<small>linhas</small></dd>
+      <dd>1.950<small>linhas</small></dd>
     </div>
     <div>
       <dt>Testes</dt>
-      <dd>692<small>linhas</small></dd>
+      <dd>1.593<small>linhas</small></dd>
     </div>
     <div>
       <dt>Endpoints</dt>
-      <dd>9</dd>
+      <dd>16</dd>
     </div>
     <div>
       <dt>Containers</dt>
-      <dd>3<small>healthy</small></dd>
+      <dd>5<small>healthy</small></dd>
     </div>
     <div>
       <dt>Commits</dt>
-      <dd>11</dd>
+      <dd>22</dd>
     </div>
   </dl>
+
+  <div class="parte">
+    <span class="num">Parte 1</span>
+    <span class="nome">Estoque</span>
+    <span class="resumo">produtos, saldo e quem ganha a última unidade</span>
+  </div>
 
   <section>
     <div class="col sec-head">
       <span class="eyebrow">Escopo</span>
-      <h2>Onde este serviço se encaixa</h2>
+      <h2>Onde cada serviço se encaixa</h2>
     </div>
     <div class="col stack">
       <p>
@@ -546,16 +590,16 @@ ul.limpa li strong { color: var(--ink); }
           </defs>
 
           <text class="svg-tag" x="20" y="24">PLANO 3 &middot; PENDENTE</text>
-          <text class="svg-tag" x="250" y="24">PLANO 2 &middot; PENDENTE</text>
+          <text class="svg-tag" x="250" y="24" fill="var(--accent)">PLANO 2 &middot; ENTREGUE</text>
           <text class="svg-tag" x="620" y="24" fill="var(--accent)">PLANO 1 &middot; ENTREGUE</text>
 
           <rect class="svg-box-ghost" x="20" y="38" width="180" height="62" rx="7"></rect>
           <text class="svg-title" x="110" y="65" text-anchor="middle">Angular</text>
           <text class="svg-label" x="110" y="84" text-anchor="middle">interface do usuário</text>
 
-          <rect class="svg-box-ghost" x="250" y="38" width="200" height="62" rx="7"></rect>
+          <rect class="svg-box-live" x="250" y="38" width="200" height="62" rx="7"></rect>
           <text class="svg-title" x="350" y="65" text-anchor="middle">Faturamento</text>
-          <text class="svg-label" x="350" y="84" text-anchor="middle">notas fiscais, impressão</text>
+          <text class="svg-label" x="350" y="84" text-anchor="middle">notas e impressão &middot; :5002</text>
 
           <rect class="svg-box-live" x="620" y="38" width="260" height="62" rx="7"></rect>
           <text class="svg-title" x="750" y="65" text-anchor="middle">Estoque</text>
@@ -569,10 +613,10 @@ ul.limpa li strong { color: var(--ink); }
           <path class="svg-flow-live" d="M 614 88 L 450 88" marker-end="url(#a1a)"></path>
           <text class="svg-label" x="532" y="107" text-anchor="middle" fill="var(--accent)">DELETE /reservas (compensa)</text>
 
-          <line class="svg-flow" x1="350" y1="100" x2="350" y2="196" marker-end="url(#a1)"></line>
+          <line class="svg-flow-live" x1="350" y1="100" x2="350" y2="196" marker-end="url(#a1a)"></line>
           <line class="svg-flow-live" x1="750" y1="100" x2="750" y2="196" marker-end="url(#a1a)"></line>
 
-          <rect class="svg-box-ghost" x="250" y="202" width="200" height="56" rx="7"></rect>
+          <rect class="svg-box" x="250" y="202" width="200" height="56" rx="7" stroke="var(--accent)"></rect>
           <text class="svg-title" x="350" y="226" text-anchor="middle">postgres-faturamento</text>
           <text class="svg-label" x="350" y="245" text-anchor="middle">:5434 &middot; volume próprio</text>
 
@@ -1039,10 +1083,437 @@ ul.limpa li strong { color: var(--ink); }
     </div>
   </section>
 
+  <div class="parte">
+    <span class="num">Parte 2</span>
+    <span class="nome">Faturamento e impressão</span>
+    <span class="resumo">a operação que atravessa os dois bancos</span>
+  </div>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Decisão central &middot; 1 de 3</span>
+      <h2>A transação que não existe</h2>
+    </div>
+
+    <div class="col stack">
+      <p>
+        Imprimir uma nota fiscal faz duas coisas em bancos diferentes: fecha a nota
+        no <code>postgres-faturamento</code> e baixa o saldo no <code>postgres-estoque</code>.
+        Nenhum <code>BEGIN</code> abrange os dois. Se o processo morrer entre uma coisa e
+        outra, alguém fica errado — ou o saldo caiu sem nota, ou a nota fechou sem baixa.
+      </p>
+      <p>
+        No lugar da transação distribuída existem <strong>três mecanismos</strong>, e cada um
+        cobre uma falha que os outros não cobrem: um <strong>comando idempotente</strong> impede
+        que a mesma impressão seja executada duas vezes; a <strong>retentativa seletiva</strong>
+        atravessa a falha passageira; e a <strong>compensação</strong> desfaz o que já tinha sido
+        feito quando não há como concluir.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 900 340" role="img" aria-label="A impressão passa por cinco etapas: verificar a chave de idempotência, mover a nota de Aberta para Processando, gravar o comando com a chave como chave primária, debitar o estoque e fechar a nota. Se o débito falha, a compensação devolve a nota para Aberta e pede o estorno.">
+          <defs>
+            <marker id="p2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <polygon points="0,1 10,5 0,9" fill="currentColor"></polygon>
+            </marker>
+            <marker id="p2c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <polygon points="0,1 10,5 0,9" fill="var(--crit)"></polygon>
+            </marker>
+          </defs>
+
+          <text class="svg-tag" x="20" y="26">POST /notas/{id}/imprimir &middot; IDEMPOTENCY-KEY OBRIGAT&Oacute;RIO</text>
+
+          <text class="svg-tag" x="26" y="46">PASSO 1</text>
+          <rect class="svg-box" x="20" y="54" width="156" height="68" rx="7"></rect>
+          <text class="svg-title" x="98" y="82" text-anchor="middle">Idempotência</text>
+          <text class="svg-label" x="98" y="102" text-anchor="middle">chave já usada?</text>
+
+          <text class="svg-tag" x="202" y="46">PASSO 2</text>
+          <rect class="svg-box" x="196" y="54" width="156" height="68" rx="7"></rect>
+          <text class="svg-title" x="274" y="82" text-anchor="middle">Reserva do estado</text>
+          <text class="svg-label" x="274" y="102" text-anchor="middle">&rarr; Processando</text>
+
+          <text class="svg-tag" x="378" y="46">PASSO 3</text>
+          <rect class="svg-box" x="372" y="54" width="156" height="68" rx="7"></rect>
+          <text class="svg-title" x="450" y="82" text-anchor="middle">Comando gravado</text>
+          <text class="svg-label" x="450" y="102" text-anchor="middle">PK = a própria chave</text>
+
+          <text class="svg-tag" x="554" y="46" fill="var(--accent)">PASSO 4 &middot; SAI DA CASA</text>
+          <rect class="svg-box-live" x="548" y="54" width="156" height="68" rx="7"></rect>
+          <text class="svg-title" x="626" y="82" text-anchor="middle">Débito no Estoque</text>
+          <text class="svg-label" x="626" y="102" text-anchor="middle">POST /reservas</text>
+
+          <text class="svg-tag" x="730" y="46">PASSO 5</text>
+          <rect class="svg-box" x="724" y="54" width="156" height="68" rx="7"></rect>
+          <text class="svg-title" x="802" y="82" text-anchor="middle">Fechamento</text>
+          <text class="svg-label" x="802" y="102" text-anchor="middle">&rarr; Fechada</text>
+
+          <line class="svg-flow" x1="178" y1="88" x2="192" y2="88" marker-end="url(#p2a)"></line>
+          <line class="svg-flow" x1="354" y1="88" x2="368" y2="88" marker-end="url(#p2a)"></line>
+          <line class="svg-flow" x1="530" y1="88" x2="544" y2="88" marker-end="url(#p2a)"></line>
+          <line class="svg-flow" x1="706" y1="88" x2="720" y2="88" marker-end="url(#p2a)"></line>
+
+          <path class="svg-flow" d="M 98 124 L 98 190" stroke-dasharray="5 4" marker-end="url(#p2a)"></path>
+          <rect class="svg-box-ghost" x="20" y="196" width="340" height="60" rx="7"></rect>
+          <text class="svg-label" x="190" y="221" text-anchor="middle">a mesma chave chegando de novo</text>
+          <text class="svg-label svg-accent-text" x="190" y="240" text-anchor="middle">devolve a resposta original, sem novo débito</text>
+
+          <path class="svg-flow-crit" d="M 626 124 L 626 164" marker-end="url(#p2c)"></path>
+          <rect x="430" y="170" width="392" height="76" rx="7" fill="var(--crit-soft)" stroke="var(--crit)" stroke-width="1.5"></rect>
+          <text class="svg-title" x="626" y="196" text-anchor="middle">Compensação</text>
+          <text class="svg-label" x="626" y="216" text-anchor="middle">nota volta para Aberta, comando marcado como falho</text>
+          <text class="svg-label" x="626" y="234" text-anchor="middle">DELETE /reservas &mdash; estorno fora do disjuntor</text>
+
+          <path class="svg-flow-crit" d="M 626 248 L 626 288" marker-end="url(#p2c)"></path>
+          <text class="svg-label svg-crit-text" x="626" y="312" text-anchor="middle">503 estoque_indisponivel &nbsp;ou&nbsp; 422 saldo_insuficiente</text>
+        </svg>
+      </div>
+      <figcaption>
+        O passo 4 é o único que sai do processo, e por isso é o único que pode falhar
+        de um jeito que exige desfazer os anteriores. Os passos 1 a 3 acontecem em uma
+        transação local: ou o comando é gravado e a nota fica <code>Processando</code>, ou nada aconteceu.
+      </figcaption>
+    </figure>
+
+    <div class="col stack">
+      <h3>Por que a chave é a chave primária</h3>
+      <p>
+        O comando de impressão é gravado numa tabela cuja chave primária é o próprio
+        <code>Idempotency-Key</code>. Não é um índice único auxiliar: é a identidade da linha.
+        Dois cliques simultâneos com a mesma chave viram duas tentativas de inserir a
+        mesma linha, e o PostgreSQL rejeita a segunda — quem perdeu a corrida lê o
+        registro do vencedor em vez de debitar de novo.
+      </p>
+      <p>
+        A resposta original fica guardada em <code>jsonb</code>. Uma retentativa devolve exatamente
+        o mesmo corpo, com <code>reaproveitada: true</code>, para o frontend distinguir
+        &ldquo;imprimi agora&rdquo; de &ldquo;já estava impressa&rdquo;.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Decisão central &middot; 2 de 3</span>
+      <h2>Retentar só o que adianta</h2>
+    </div>
+
+    <div class="col stack">
+      <p>
+        Uma falha de rede some se você tentar de novo. Saldo insuficiente não some —
+        tentar de novo só faz o usuário esperar mais para receber a mesma recusa. Essa
+        distinção é a regra que governa toda a resiliência do fluxo.
+      </p>
+    </div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>O que o Estoque respondeu</th>
+            <th>Retenta?</th>
+            <th>O que o usuário recebe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>timeout, conexão recusada, <code>5xx</code>, <code>408</code>, <code>429</code></td>
+            <td><span class="pill pill-accent">até 3&times;</span></td>
+            <td><code>503 estoque_indisponivel</code> se as três falharem</td>
+          </tr>
+          <tr>
+            <td><code>422 saldo_insuficiente</code></td>
+            <td><span class="pill pill-crit">nunca</span></td>
+            <td><code>422</code> com <code>disponivel</code> e <code>solicitado</code> no corpo</td>
+          </tr>
+          <tr>
+            <td><code>409</code> conflito de estado</td>
+            <td><span class="pill pill-crit">nunca</span></td>
+            <td><code>409</code> com o código de conflito preservado</td>
+          </tr>
+          <tr>
+            <td><code>404</code> produto inexistente</td>
+            <td><span class="pill pill-crit">nunca</span></td>
+            <td><code>404</code></td>
+          </tr>
+          <tr>
+            <td><code>400</code> requisição inválida</td>
+            <td><span class="pill pill-crit">nunca</span></td>
+            <td><code>400</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col stack">
+      <p>
+        As retentativas usam <strong>backoff exponencial com jitter</strong> a partir de 300&nbsp;ms —
+        o jitter existe para que várias impressões que falharam juntas não voltem
+        todas no mesmo instante. Cada tentativa tem teto de 5&nbsp;s, menor que o timeout
+        total do cliente HTTP, para que uma tentativa travada não consuma o orçamento
+        inteiro da requisição.
+      </p>
+      <h3>O disjuntor</h3>
+      <p>
+        Se metade das chamadas falhar dentro de uma janela de 30&nbsp;s, o circuito abre por
+        15&nbsp;s e as chamadas seguintes falham na hora, sem tocar a rede. Isso troca uma
+        espera inútil de 20&nbsp;s por uma resposta imediata quando o Estoque está
+        comprovadamente fora — e tira a carga de um serviço que já está em apuros.
+      </p>
+      <p>
+        Uma consequência incômoda apareceu no teste: <strong>a compensação também passava pelo
+        disjuntor</strong>. O circuito abria por causa das falhas do débito e o estorno,
+        que só existe para esse cenário, era rejeitado antes de sair. A compensação
+        ganhou um pipeline próprio — retenta falha transitória, mas sem disjuntor.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Decisão central &middot; 3 de 3</span>
+      <h2>Quando o Estoque cai no meio</h2>
+    </div>
+
+    <div class="col stack">
+      <p>
+        O requisito obrigatório 2 pede que um microsserviço falhe e o sistema se
+        recupere, dando feedback ao usuário. O roteiro abaixo foi executado com os
+        containers no ar, derrubando o serviço de verdade — não em mock.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 900 190" role="img" aria-label="Linha do tempo: com o estoque no ar a nota imprime e o saldo cai de 10 para 8; com o serviço parado a criação de nota e a impressão respondem 503 e a nota continua Aberta; quando o serviço volta, a mesma nota imprime e o saldo cai para 7.">
+          <defs>
+            <marker id="p3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <polygon points="0,1 10,5 0,9" fill="var(--line-2)"></polygon>
+            </marker>
+          </defs>
+
+          <path d="M 350 62 L 350 50 L 800 50 L 800 62" fill="none" stroke="var(--crit)" stroke-width="1.5"></path>
+          <text class="svg-label svg-crit-text" x="575" y="40" text-anchor="middle">estoque-service parado</text>
+
+          <line x1="40" y1="112" x2="866" y2="112" stroke="var(--line-2)" stroke-width="2" marker-end="url(#p3a)"></line>
+
+          <circle cx="120" cy="112" r="6" fill="var(--ok)"></circle>
+          <text class="svg-title" x="120" y="94" text-anchor="middle">Fluxo normal</text>
+          <text class="svg-label svg-ok-text" x="120" y="140" text-anchor="middle">nota 1 impressa &middot; saldo 10 &rarr; 8</text>
+
+          <circle cx="350" cy="112" r="6" fill="var(--crit)"></circle>
+          <text class="svg-title" x="350" y="94" text-anchor="middle">Queda</text>
+          <text class="svg-label svg-crit-text" x="350" y="140" text-anchor="middle">criar nota &rarr; 503</text>
+
+          <circle cx="580" cy="112" r="6" fill="var(--crit)"></circle>
+          <text class="svg-title" x="580" y="94" text-anchor="middle">Impressão recusada</text>
+          <text class="svg-label svg-crit-text" x="580" y="140" text-anchor="middle">503 &middot; nota segue Aberta</text>
+
+          <circle cx="800" cy="112" r="6" fill="var(--ok)"></circle>
+          <text class="svg-title" x="800" y="94" text-anchor="middle">Recuperação</text>
+          <text class="svg-label svg-ok-text" x="800" y="140" text-anchor="middle">nota 2 impressa &middot; saldo &rarr; 7</text>
+
+          <text class="svg-tag" x="40" y="176">NENHUM REIN&Iacute;CIO, NENHUMA INTERVEN&Ccedil;&Atilde;O MANUAL &mdash; A MESMA NOTA VOLTA A FUNCIONAR</text>
+        </svg>
+      </div>
+      <figcaption>
+        O ponto que interessa é o estado da nota durante a falha: ela volta para
+        <code>Aberta</code>. Uma nota presa em <code>Processando</code> seria um documento que ninguém
+        pode imprimir nem editar — o pior resultado possível para quem está do outro lado da tela.
+      </figcaption>
+    </figure>
+
+    <div class="col stack">
+      <h3>A saída real, pelo gateway</h3>
+    </div>
+
+<pre><span class="c"># estoque no ar</span>
+impressao: 200 {"numero":1,"status":"Fechada","reaproveitada":false}
+impressao repetida (mesma chave): 200 {"numero":1,"reaproveitada":<span class="k">true</span>}
+impressao com chave nova (nota fechada): 409 nota_nao_esta_aberta
+saldo apos impressao: 8
+
+<span class="c"># docker compose stop estoque-service</span>
+criar nota com estoque fora: 503 estoque_indisponivel
+imprimir com estoque fora: 503 estoque_indisponivel
+status da nota apos a falha: <span class="k">Aberta</span>
+
+<span class="c"># docker compose start estoque-service</span>
+imprimir apos o estoque voltar: 200 {"numero":2,"status":"Fechada"}
+saldo final: 7</pre>
+
+    <div class="col stack">
+      <p>
+        As três primeiras linhas cobrem o requisito opcional (c) de uma vez: a mesma
+        chave devolve a resposta original sem debitar de novo, e uma chave nova sobre
+        uma nota já fechada é recusada com <code>409</code>. São coisas diferentes —
+        retentativa não é nova impressão.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Superfície</span>
+      <h2>A API do Faturamento</h2>
+    </div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rota</th>
+            <th>O que faz</th>
+            <th>Recusa com</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rota"><span class="verbo">GET</span>/notas</td>
+            <td>lista paginada, filtrável por status</td>
+            <td><code>400</code> status inválido</td>
+          </tr>
+          <tr>
+            <td class="rota"><span class="verbo">GET</span>/notas/{id}</td>
+            <td>a nota com seus itens</td>
+            <td><code>404</code></td>
+          </tr>
+          <tr>
+            <td class="rota"><span class="verbo">POST</span>/notas</td>
+            <td>cria a nota; busca cada produto no Estoque para gravar o snapshot</td>
+            <td><code>400</code>, <code>404</code>, <code>503</code></td>
+          </tr>
+          <tr>
+            <td class="rota"><span class="verbo">PUT</span>/notas/{id}</td>
+            <td>substitui os itens de uma nota aberta</td>
+            <td><code>409</code> nota não está aberta</td>
+          </tr>
+          <tr>
+            <td class="rota"><span class="verbo">DELETE</span>/notas/{id}</td>
+            <td>exclui uma nota aberta</td>
+            <td><code>409</code> nota não está aberta</td>
+          </tr>
+          <tr>
+            <td class="rota"><span class="verbo">POST</span>/notas/{id}/imprimir</td>
+            <td>o fluxo inteiro: débito, fechamento e compensação</td>
+            <td><code>400</code> sem chave, <code>409</code>, <code>422</code>, <code>503</code></td>
+          </tr>
+          <tr>
+            <td class="rota"><span class="verbo">GET</span>/notas/{id}/pdf</td>
+            <td>o documento da nota fechada</td>
+            <td><code>409</code> nota não está fechada</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col stack">
+      <h3>Uma origem só para o frontend</h3>
+      <p>
+        O Angular do Plano 3 não vai conhecer dois endereços. Um gateway YARP em
+        <code>:8080</code> roteia <code>/api/estoque/*</code> e <code>/api/faturamento/*</code> para os
+        serviços, e é o único ponto com CORS configurado. Trocar a porta de um
+        serviço não toca no frontend.
+      </p>
+      <h3>O número da nota vem do banco</h3>
+      <p>
+        A numeração sai de uma <code>SEQUENCE</code> do PostgreSQL, não de
+        <code>MAX(numero) + 1</code>. A diferença aparece sob concorrência: um teste faz
+        100 leituras paralelas e exige 100 números distintos. <code>MAX + 1</code> repetiria.
+      </p>
+      <h3>O item guarda um retrato do produto</h3>
+      <p>
+        Código e descrição são copiados para o item no momento da criação. Renomear um
+        produto depois não reescreve notas já emitidas — um documento fiscal não muda
+        de conteúdo retroativamente — e exibir uma nota não exige chamar o Estoque.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col sec-head">
+      <span class="eyebrow">Verificação</span>
+      <h2>Os 34 testes do Faturamento</h2>
+    </div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Grupo</th>
+            <th class="num">Testes</th>
+            <th>O que prova</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Domínio da nota</td>
+            <td class="num">11</td>
+            <td>as transições de status são decididas pela entidade, não pelo serviço</td>
+          </tr>
+          <tr>
+            <td>Numeração</td>
+            <td class="num">2</td>
+            <td>100 leituras paralelas, 100 números distintos</td>
+          </tr>
+          <tr>
+            <td>CRUD de notas</td>
+            <td class="num">5</td>
+            <td>criação, snapshot do produto, substituição de itens, filtro por status</td>
+          </tr>
+          <tr>
+            <td>Cliente do Estoque</td>
+            <td class="num">4</td>
+            <td>tradução de erro, retentativa em falha transitória e <strong>ausência</strong> de retentativa em erro de negócio</td>
+          </tr>
+          <tr>
+            <td>Impressão</td>
+            <td class="num">5</td>
+            <td>fecha a nota, exige a chave, recusa nota fechada, duplo clique debita uma vez</td>
+          </tr>
+          <tr>
+            <td>Falhas</td>
+            <td class="num">5</td>
+            <td>503 com nota preservada, recuperação sem intervenção, 422 com números, compensação disparada, timeout</td>
+          </tr>
+          <tr>
+            <td>PDF</td>
+            <td class="num">2</td>
+            <td>nota aberta não gera documento; nota fechada gera PDF válido</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col stack">
+      <p>
+        Os testes de falha usam <strong>WireMock</strong> no lugar do Estoque: é o que permite
+        fazê-lo cair, demorar ou recusar sob controle do teste. Os de banco sobem um
+        PostgreSQL real em container — a <code>SEQUENCE</code> e a violação de chave primária
+        são comportamentos do PostgreSQL, e prová-los contra um banco em memória não
+        provaria nada.
+      </p>
+      <p>
+        Cada teste de falha ganha uma <strong>aplicação própria</strong>. O disjuntor guarda estado
+        no pipeline, então um teste que derruba o Estoque abriria o circuito para os
+        seguintes — a suíte passaria ou falharia conforme a ordem de execução, que é
+        a pior espécie de teste instável.
+      </p>
+    </div>
+  </section>
+
+  <div class="parte">
+    <span class="num">Fechamento</span>
+    <span class="nome">Onde isso deixa a entrega</span>
+    <span class="resumo">requisitos, desvios e o que falta</span>
+  </div>
+
   <section>
     <div class="col sec-head">
       <span class="eyebrow">Enunciado</span>
-      <h2>Requisitos cobertos até aqui</h2>
+      <h2>Requisitos cobertos</h2>
     </div>
 
     <div class="tabela-wrap">
@@ -1056,24 +1527,29 @@ ul.limpa li strong { color: var(--ink); }
         </thead>
         <tbody>
           <tr>
+            <td>Obrigatório 1 &mdash; notas fiscais e baixa de estoque</td>
+            <td><span class="pill pill-ok">coberto</span></td>
+            <td>CRUD de notas, impressão que debita o Estoque, PDF do documento</td>
+          </tr>
+          <tr>
+            <td>Obrigatório 2 &mdash; falha de um serviço</td>
+            <td><span class="pill pill-ok">coberto</span></td>
+            <td>5 testes de falha + roteiro executado com o container derrubado</td>
+          </tr>
+          <tr>
             <td>Opcional (a) &mdash; concorrência</td>
             <td><span class="pill pill-ok">coberto</span></td>
-            <td>token <code>xmin</code> + 2 testes de disputa paralela</td>
+            <td>token <code>xmin</code> no saldo, <code>SEQUENCE</code> na numeração, 2 testes de disputa paralela</td>
           </tr>
           <tr>
             <td>Opcional (c) &mdash; idempotência</td>
             <td><span class="pill pill-ok">coberto</span></td>
-            <td>índice único no banco + <code>Idempotency-Key</code> obrigatório</td>
+            <td>chave primária no ledger de comandos, ponta a ponta pelos dois serviços</td>
           </tr>
           <tr>
-            <td>Obrigatório 2 &mdash; falhas</td>
-            <td><span class="pill pill-warn">metade</span></td>
-            <td>banco fora do ar tratado e recuperação automática; falha de impressão é o Plano 2</td>
-          </tr>
-          <tr>
-            <td>Obrigatório 1 &mdash; notas fiscais</td>
-            <td><span class="pill pill-crit">Plano 2</span></td>
-            <td>&mdash;</td>
+            <td>Obrigatório 3 &mdash; interface</td>
+            <td><span class="pill pill-warn">Plano 3</span></td>
+            <td>a API está pronta e o gateway já expõe uma origem única</td>
           </tr>
           <tr>
             <td>Opcional (b) &mdash; IA</td>
@@ -1085,12 +1561,14 @@ ul.limpa li strong { color: var(--ink); }
     </div>
 
     <div class="col stack">
-      <h3>O cenário de falha, verificado</h3>
+      <h3>Duas falhas, dois tratamentos</h3>
       <p>
-        Com o container do banco derrubado, a API responde <code>500</code> em <code>ProblemDetails</code>,
-        com correlation ID e sem vazar stack trace. Quando o banco volta, ela
-        <strong>se recupera sozinha</strong> — nenhum reinício. E o banco do Faturamento segue
-        respondendo o tempo todo, o que demonstra o isolamento.
+        Com o container do <strong>banco</strong> derrubado, a API responde <code>500</code> em
+        <code>ProblemDetails</code>, com correlation ID e sem vazar stack trace; quando o banco
+        volta, ela se recupera sozinha, sem reinício. Com o container do <strong>Estoque</strong>
+        derrubado, a impressão responde <code>503</code> com código estável e a nota permanece
+        <code>Aberta</code> — e o banco do Faturamento segue respondendo o tempo todo, o que
+        demonstra o isolamento.
       </p>
     </div>
   </section>
@@ -1175,6 +1653,77 @@ ul.limpa li strong { color: var(--ink); }
 
       <div class="desvio">
         <div class="desvio-cab">
+          <span class="titulo">Rejeição do disjuntor virava erro 500</span>
+          <span class="pill pill-crit">defeito real</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;O cliente reconhecia falha de rede e timeout do
+          <code>HttpClient</code>, mas não as exceções que o próprio Polly levanta quando
+          <em>rejeita</em> a chamada — circuito aberto e estouro do teto por tentativa. Elas
+          escapavam sem tradução e chegavam ao usuário como <code>500</code> genérico, justamente
+          no cenário que o requisito obrigatório 2 avalia.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;Tratar <code>ExecutionRejectedException</code> como
+          falha de comunicação. O teste de timeout foi quem expôs isso: esperava
+          <code>503</code> e recebeu a exceção crua.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
+          <span class="titulo">O handler de erro derrubava a si mesmo</span>
+          <span class="pill pill-crit">defeito real</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;O middleware publica as propriedades da exceção de
+          domínio no <code>ProblemDetails</code>, para o frontend montar a mensagem. Quando uma
+          delas era a <em>exceção interna</em>, a serialização falhava, o handler morria no meio
+          e a exceção original vazava sem virar resposta HTTP.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;Propriedades do tipo <code>Exception</code> ficam de
+          fora do corpo. Não interessam a quem consome a API e quebravam o único ponto do
+          sistema que existe para não deixar nada quebrar.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
+          <span class="titulo">A compensação não saía quando mais precisava</span>
+          <span class="pill pill-accent">estrutural</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;O estorno usava o mesmo pipeline do débito. As
+          falhas do débito abriam o circuito e o estorno era rejeitado antes de tocar a rede —
+          deixando uma reserva órfã exatamente no cenário para o qual ele foi escrito.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;Pipeline separado para a compensação, com
+          retentativa e sem disjuntor. O teste que conta as chamadas <code>DELETE</code> passou a
+          encontrá-las.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
+          <span class="titulo">Item novo em nota rastreada virava <code>UPDATE</code></span>
+          <span class="pill pill-warn">ajuste</span>
+        </div>
+        <p>
+          <span class="rot">Problema</span> &nbsp;Substituir os itens de uma nota já carregada
+          gerava um <code>UPDATE</code> de linha inexistente. O EF trata <code>Guid</code> de chave
+          primária como valor gerado pelo banco: chave preenchida, para ele, significa linha
+          existente.
+        </p>
+        <p>
+          <span class="rot">Solução</span> &nbsp;Declarar <code>ValueGeneratedNever</code> — os ids
+          são <code>Guid</code> v7 criados pelo domínio, e agora o mapeamento diz isso.
+        </p>
+      </div>
+
+      <div class="desvio">
+        <div class="desvio-cab">
           <span class="titulo">Versões e assinaturas desatualizadas</span>
           <span class="pill pill-accent">manutenção</span>
         </div>
@@ -1200,13 +1749,16 @@ ul.limpa li strong { color: var(--ink); }
       </p>
     </div>
 
-<pre><span class="c"># sobe os três containers</span>
+<pre><span class="c"># sobe os cinco containers</span>
 cp .env.example .env
 docker compose up -d --build
 
-<span class="c"># verifica</span>
-curl http://localhost:5001/health
-<span class="c"># Swagger em http://localhost:5001/swagger</span>
+<span class="c"># tudo responde por uma origem só</span>
+curl http://localhost:8080/health
+curl http://localhost:8080/api/estoque/health
+curl http://localhost:8080/api/faturamento/health
+
+<span class="c"># Swagger de cada serviço: :5001/swagger e :5002/swagger</span>
 
 <span class="c"># a suíte completa (precisa do SDK .NET 10)</span>
 dotnet test</pre>
@@ -1227,21 +1779,27 @@ dotnet test</pre>
     </div>
     <div class="col stack">
       <ul class="limpa">
-        <li><strong>Plano 2 — Faturamento e impressão.</strong> Nota fiscal, itens, o fluxo de impressão, a compensação quando a impressão falha depois do débito, geração de PDF e o gateway. É o de maior risco: concentra o núcleo avaliado.</li>
-        <li><strong>Plano 3 — Frontend Angular.</strong> As telas consumindo os dois serviços.</li>
+        <li><strong>Plano 3 — Frontend Angular.</strong> As telas consumindo os dois serviços pelo gateway: catálogo de produtos, montagem da nota, o botão de imprimir e o tratamento visual de cada erro que a API já sabe devolver.</li>
         <li><strong>Plano 4 — IA, documentação e vídeo.</strong> Criação de nota por linguagem natural, o requisito opcional (b).</li>
       </ul>
+      <h3>O que este backend deliberadamente não faz</h3>
       <p>
-        Uma limitação deliberada do que existe hoje: o Estoque <strong>não sabe</strong> o que é uma
-        nota fiscal. Ele recebe um identificador e desconta saldo. É isso que mantém
-        os dois serviços de fato independentes.
+        O Estoque <strong>não sabe</strong> o que é uma nota fiscal. Ele recebe um identificador e
+        desconta saldo. É isso que mantém os dois serviços de fato independentes — e o que
+        permite ao Faturamento orquestrar sem que o Estoque precise conhecer o fluxo.
+      </p>
+      <p>
+        A compensação é <strong>best-effort</strong>: se o estorno falhar depois de todas as
+        retentativas, a inconsistência é registrada em log com a chave de idempotência,
+        para reconciliação. A alternativa — segurar a resposta do usuário até o estorno
+        confirmar — trocaria uma reserva órfã rara por uma tela travada frequente.
       </p>
     </div>
   </section>
 
   <div class="rodape">
-    <span>Sistema de Notas Fiscais &middot; Plano 1 de 4 &middot; branch <span class="mono">plano-1-fundacao-e-estoque</span></span>
-    <span class="mono">.NET 10 &middot; ASP.NET Core Minimal APIs &middot; EF Core 10 &middot; PostgreSQL 16 &middot; xUnit &middot; Testcontainers</span>
+    <span>Sistema de Notas Fiscais &middot; Planos 1 e 2 de 4 &middot; 71 testes verdes na <span class="mono">main</span></span>
+    <span class="mono">.NET 10 &middot; Minimal APIs &middot; EF Core 10 &middot; PostgreSQL 16 &middot; Polly &middot; YARP &middot; QuestPDF &middot; xUnit &middot; Testcontainers &middot; WireMock</span>
   </div>
 
 </div>
