@@ -24,10 +24,13 @@ export class BotaoDeImpressao {
   readonly processando = signal(false);
 
   /**
-   * A chave representa UMA tentativa do usuário e sobrevive a falhas: se ele
-   * clicar de novo depois de um 503, reenviamos a mesma chave. Se o débito
-   * chegou a ocorrer no Estoque, ele não se repete. Só zeramos a chave quando
-   * a impressão conclui com sucesso.
+   * A chave representa UMA tentativa do usuário. Ela só é reenviada quando o
+   * resultado é desconhecido — a resposta não chegou. Nesse caso o débito pode
+   * ter ocorrido, e repetir a chave é o que impede a segunda baixa.
+   *
+   * Quando o Faturamento responde, ele já compensou e fechou aquela tentativa:
+   * insistir na mesma chave devolveria 409. Aí a próxima tentativa é nova, e
+   * ganha chave nova.
    */
   private chaveDaTentativa: string | null = null;
 
@@ -66,7 +69,8 @@ export class BotaoDeImpressao {
       },
       error: (erro: ErroDaApi) => {
         this.processando.set(false);
-        // A chave NÃO é limpa: uma nova tentativa reusa a mesma.
+        // status 0 = a resposta nunca chegou. Só nesse caso a chave é mantida.
+        if (erro.status !== 0) this.chaveDaTentativa = null;
         this.notificacao.erro(erro);
       },
     });

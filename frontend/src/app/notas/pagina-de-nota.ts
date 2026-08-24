@@ -78,25 +78,50 @@ export class PaginaDeNota implements OnInit, AfterViewInit {
     }).subscribe({
       next: ({ catalogo, nota }) => {
         this.produtos.set(catalogo.itens);
-        this.nota.set(nota);
-
-        if (nota) {
-          for (const item of nota.itens) {
-            this.itens.push(this.criarItem(item.produtoId, item.quantidade));
-          }
-          if (this.somenteLeitura) this.formulario.disable();
-        } else {
-          this.adicionarItem();
-        }
-
+        this.aplicarNota(nota);
         this.carregado.set(true);
         this.focarPrimeiroCampo();
       },
       error: (erro: ErroDaApi) => {
-        this.carregado.set(true);
         this.notificacao.erro(erro);
+        this.carregarSomenteANota(id);
       },
     });
+  }
+
+  /**
+   * Modo degradado: o catálogo vem do Estoque e a nota, do Faturamento. Com o
+   * Estoque fora, o forkJoin falha inteiro — mas a nota ainda pode ser exibida.
+   * Sem isto, abrir uma nota existente durante a queda mostraria a tela de
+   * "Nova nota fiscal", que é simplesmente falso.
+   */
+  private carregarSomenteANota(id: string | null): void {
+    if (!id) {
+      this.carregado.set(true);
+      return;
+    }
+
+    this.servicoDeNotas.obter(id).subscribe({
+      next: (nota) => {
+        this.aplicarNota(nota);
+        this.carregado.set(true);
+      },
+      error: () => this.carregado.set(true),
+    });
+  }
+
+  private aplicarNota(nota: Nota | null): void {
+    this.nota.set(nota);
+
+    if (!nota) {
+      this.adicionarItem();
+      return;
+    }
+
+    for (const item of nota.itens) {
+      this.itens.push(this.criarItem(item.produtoId, item.quantidade));
+    }
+    if (this.somenteLeitura) this.formulario.disable();
   }
 
   /**

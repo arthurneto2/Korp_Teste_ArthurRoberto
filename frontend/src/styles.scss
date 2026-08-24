@@ -39,13 +39,15 @@ body {
 /* You can add global styles to this file, and also import other style files */
 
 .notificacao-erro {
-  --mdc-snackbar-container-color: #b3261e;
-  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-container-color: #b3261e;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
 }
 
 .notificacao-sucesso {
-  --mdc-snackbar-container-color: #2e7d32;
-  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-container-color: #2e7d32;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
 }
 
 .cabecalho-da-pagina {

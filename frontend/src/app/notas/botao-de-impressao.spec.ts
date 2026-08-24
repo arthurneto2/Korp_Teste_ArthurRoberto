@@ -71,7 +71,7 @@ describe('BotaoDeImpressao', () => {
     controlador.verify();
   });
 
-  it('deve reenviar a MESMA chave quando o usuário tenta de novo após falha', () => {
+  it('deve reenviar a MESMA chave quando a resposta nem chegou', () => {
     fixture.componentRef.setInput('nota', notaCom('Aberta'));
     fixture.detectChanges();
 
@@ -79,13 +79,10 @@ describe('BotaoDeImpressao', () => {
     fixture.detectChanges();
     const primeira = controlador.expectOne('/api/faturamento/notas/abc/imprimir');
     const chave = primeira.request.headers.get('Idempotency-Key');
-    primeira.flush(
-      { codigo: 'estoque_indisponivel', detail: 'indisponível' },
-      { status: 503, statusText: 'Service Unavailable' },
-    );
+    // Falha de conexão: o débito pode ter ocorrido sem que soubéssemos.
+    primeira.error(new ProgressEvent('erro de rede'), { status: 0, statusText: 'Unknown Error' });
     fixture.detectChanges();
 
-    // Depois da falha o botão volta a ficar disponível para nova tentativa.
     expect(botao().disabled).toBe(false);
 
     botao().click();
@@ -93,6 +90,29 @@ describe('BotaoDeImpressao', () => {
     const segunda = controlador.expectOne('/api/faturamento/notas/abc/imprimir');
 
     expect(segunda.request.headers.get('Idempotency-Key')).toBe(chave);
+    segunda.flush(respostaDeSucesso);
+  });
+
+  it('deve gerar chave NOVA quando o servidor respondeu a falha', () => {
+    fixture.componentRef.setInput('nota', notaCom('Aberta'));
+    fixture.detectChanges();
+
+    botao().click();
+    fixture.detectChanges();
+    const primeira = controlador.expectOne('/api/faturamento/notas/abc/imprimir');
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    // O Faturamento respondeu: aquela tentativa já foi compensada e encerrada.
+    primeira.flush(
+      { codigo: 'estoque_indisponivel', detail: 'indisponível' },
+      { status: 503, statusText: 'Service Unavailable' },
+    );
+    fixture.detectChanges();
+
+    botao().click();
+    fixture.detectChanges();
+    const segunda = controlador.expectOne('/api/faturamento/notas/abc/imprimir');
+
+    expect(segunda.request.headers.get('Idempotency-Key')).not.toBe(chave);
     segunda.flush(respostaDeSucesso);
   });
 

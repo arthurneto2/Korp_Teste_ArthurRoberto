@@ -1,8 +1,10 @@
 .filtro { margin-bottom: 1rem; }
 
-.acoes {
-  text-align: right;
-  white-space: nowrap;
+// O flex vai no conteudo, nao na celula: aplicado na propria <td> ele
+// desmonta o layout da linha da mat-table.
+.acoes { text-align: right; white-space: nowrap; }
+
+.acoes-conteudo {
   display: flex;
   gap: 0.5rem;
   justify-content: flex-end;
