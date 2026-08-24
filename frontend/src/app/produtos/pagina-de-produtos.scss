@@ -1,0 +1,10 @@
+.busca { width: 100%; margin-bottom: 0.5rem; }
+
+.saldo {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+
+  &.zerado { color: #b3261e; }
+}
+
+.acoes { text-align: right; white-space: nowrap; }

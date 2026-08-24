@@ -1,0 +1,52 @@
+<div class="cabecalho-da-pagina">
+  <h1>Produtos</h1>
+  <button mat-flat-button color="primary" (click)="abrirCadastro()">
+    <mat-icon>add</mat-icon> Novo produto
+  </button>
+</div>
+
+<mat-form-field appearance="outline" class="busca">
+  <mat-label>Buscar por código ou descrição</mat-label>
+  <input matInput (input)="aoBuscar($event)" placeholder="parafuso" />
+  <mat-icon matSuffix>search</mat-icon>
+</mat-form-field>
+
+@if (carregado() && fonte.data.length === 0) {
+  <p class="vazio">Nenhum produto cadastrado ainda.</p>
+} @else {
+  <table mat-table [dataSource]="fonte" matSort>
+    <ng-container matColumnDef="codigo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>
+      <td mat-cell *matCellDef="let produto"><code>{{ produto.codigo }}</code></td>
+    </ng-container>
+
+    <ng-container matColumnDef="descricao">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Descrição</th>
+      <td mat-cell *matCellDef="let produto">{{ produto.descricao }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="saldo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Saldo</th>
+      <td mat-cell *matCellDef="let produto">
+        <span class="saldo" [class.zerado]="produto.saldo === 0">{{ produto.saldo }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acoes">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let produto" class="acoes">
+        <button mat-icon-button (click)="abrirEdicao(produto)" matTooltip="Editar">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button (click)="excluir(produto)" matTooltip="Excluir">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+    <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+}
