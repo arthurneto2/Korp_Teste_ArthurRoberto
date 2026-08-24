@@ -1,0 +1,16 @@
+<button
+  mat-flat-button
+  color="accent"
+  type="button"
+  [disabled]="!podeImprimir"
+  [matTooltip]="textoDeAjuda"
+  (click)="imprimir()"
+>
+  @if (processando()) {
+    <mat-spinner diameter="18" class="spinner" />
+    <span>Imprimindo…</span>
+  } @else {
+    <mat-icon>print</mat-icon>
+    <span>Imprimir</span>
+  }
+</button>
