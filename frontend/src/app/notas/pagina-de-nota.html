@@ -1,0 +1,86 @@
+<div class="cabecalho-da-pagina">
+  <h1>
+    @if (nota(); as n) {
+      Nota fiscal nº {{ n.numero }}
+      <span class="etiqueta" [class]="'status-' + n.status.toLowerCase()">{{ n.status }}</span>
+    } @else {
+      Nova nota fiscal
+    }
+  </h1>
+  <a mat-button routerLink="/notas"><mat-icon>arrow_back</mat-icon> Voltar</a>
+</div>
+
+@if (carregado()) {
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="formulario">
+        <div formArrayName="itens" class="itens">
+          @for (controle of itens.controls; track $index; let i = $index) {
+            <div class="item" [formGroupName]="i">
+              <mat-form-field appearance="outline" class="campo-produto">
+                <mat-label>Produto</mat-label>
+                <mat-select formControlName="produtoId" #primeiroCampo>
+                  @for (produto of produtos(); track produto.id) {
+                    <mat-option
+                      [value]="produto.id"
+                      [disabled]="produtoJaUsado(produto.id, i)"
+                    >
+                      {{ produto.codigo }} — {{ produto.descricao }} (saldo {{ produto.saldo }})
+                    </mat-option>
+                  }
+                </mat-select>
+                @if (controle.controls.produtoId.hasError('required')) {
+                  <mat-error>Selecione um produto.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="campo-quantidade">
+                <mat-label>Quantidade</mat-label>
+                <input matInput type="number" formControlName="quantidade" min="1" />
+                @if (controle.controls.quantidade.hasError('min')) {
+                  <mat-error>Mínimo 1.</mat-error>
+                }
+              </mat-form-field>
+
+              <app-linha-de-item
+                class="projecao"
+                [produto]="produtoDe(i)"
+                [quantidade]="quantidadeDe(i)"
+              />
+
+              @if (!somenteLeitura) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="removerItem(i)"
+                  [disabled]="itens.length === 1"
+                  aria-label="Remover item"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        @if (!somenteLeitura) {
+          <button mat-stroked-button type="button" (click)="adicionarItem()">
+            <mat-icon>add</mat-icon> Adicionar item
+          </button>
+        }
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      @if (!somenteLeitura) {
+        <button mat-flat-button color="primary" (click)="salvar()">
+          <mat-icon>save</mat-icon> Salvar
+        </button>
+      }
+
+      @if (nota(); as n) {
+        <app-botao-de-impressao [nota]="n" (impressa)="aoImprimir($event)" />
+      }
+    </mat-card-actions>
+  </mat-card>
+}

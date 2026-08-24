@@ -1,0 +1,12 @@
+:host { display: flex; flex-direction: column; gap: 0.15rem; }
+
+.descricao { font-size: 0.9rem; }
+.descricao.vazia { color: rgba(0, 0, 0, 0.5); font-style: italic; }
+
+.projecao {
+  font-size: 0.78rem;
+  color: rgba(0, 0, 0, 0.6);
+  font-variant-numeric: tabular-nums;
+
+  &.insuficiente { color: #b3261e; }
+}
