@@ -29,7 +29,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddClienteDeEstoque(builder.Configuration);
-// builder.Services.AddScoped<ServicoDeImpressao>();   // Task 5
+builder.Services.AddScoped<ServicoDeImpressao>();
 // builder.Services.AddSingleton<GeradorDePdf>();      // Task 7
 
 var app = builder.Build();

@@ -97,6 +97,23 @@ public static class EndpointsDeNota
             return Results.NoContent();
         });
 
+        grupo.MapPost("/{id:guid}/imprimir", async (
+            Guid id,
+            HttpContext contextoHttp,
+            ServicoDeImpressao servico,
+            CancellationToken ct) =>
+        {
+            if (!contextoHttp.Request.Headers.TryGetValue("Idempotency-Key", out var chave)
+                || string.IsNullOrWhiteSpace(chave))
+            {
+                throw new ValidacaoDeDominioExceptionComCodigo(
+                    "idempotency_key_ausente",
+                    "O header Idempotency-Key é obrigatório para imprimir uma nota.");
+            }
+
+            return Results.Ok(await servico.Imprimir(id, chave.ToString(), ct));
+        });
+
         return app;
     }
 
