@@ -15,9 +15,11 @@ namespace Korp.Faturamento.Application;
 /// exceções de domínio, o que mantém o resto do serviço ignorante de status
 /// codes e formatos de resposta alheios.
 /// </summary>
-public sealed class ClienteDeEstoque(HttpClient http, ILogger<ClienteDeEstoque> logger)
+public sealed class ClienteDeEstoque(
+    HttpClient http, IHttpClientFactory fabricaDeClientes, ILogger<ClienteDeEstoque> logger)
 {
     public const string HeaderIdempotencia = "Idempotency-Key";
+    public const string ClienteDeCompensacao = "estoque-compensacao";
 
     public async Task<ProdutoDoEstoque> ObterProduto(Guid produtoId, CancellationToken ct)
     {
@@ -67,9 +69,14 @@ public sealed class ClienteDeEstoque(HttpClient http, ILogger<ClienteDeEstoque> 
 
     public async Task CancelarReserva(string idempotencyKey, CancellationToken ct)
     {
+        // A compensação não passa pelo circuit breaker: ela existe exatamente
+        // para o cenário em que o Estoque acabou de falhar, e o circuito estaria
+        // aberto justamente aí. Desistir do estorno deixaria uma reserva órfã.
+        var clienteDeCompensacao = fabricaDeClientes.CreateClient(ClienteDeCompensacao);
+
         try
         {
-            var resposta = await http.DeleteAsync($"/reservas/{idempotencyKey}", ct);
+            var resposta = await clienteDeCompensacao.DeleteAsync($"/reservas/{idempotencyKey}", ct);
             resposta.EnsureSuccessStatusCode();
             logger.LogInformation("Reserva {Chave} compensada no estoque.", idempotencyKey);
         }
@@ -122,8 +129,14 @@ public sealed class ClienteDeEstoque(HttpClient http, ILogger<ClienteDeEstoque> 
         }
     }
 
+    /// <summary>
+    /// Falha de comunicação, e não resposta do Estoque. Inclui o que o Polly
+    /// rejeita sem chegar à rede — circuito aberto e timeout por tentativa —,
+    /// que sem isto escapariam como 500 em vez do 503 correto.
+    /// </summary>
     private static bool EhFalhaDeComunicacao(Exception excecao) =>
-        excecao is HttpRequestException or TaskCanceledException or TimeoutException;
+        excecao is HttpRequestException or TaskCanceledException or TimeoutException
+            or ExecutionRejectedException;
 }
 
 public static class RegistroDoClienteDeEstoque
@@ -136,6 +149,20 @@ public static class RegistroDoClienteDeEstoque
 
         services.AddTransient<PropagadorDeCorrelationId>();
 
+        // Pipeline da compensação: retenta falha transitória, mas sem circuit
+        // breaker — ver ClienteDeEstoque.CancelarReserva.
+        services.AddHttpClient(ClienteDeEstoque.ClienteDeCompensacao, cliente =>
+        {
+            cliente.BaseAddress = new Uri(endereco);
+            cliente.Timeout = TimeSpan.FromSeconds(30);
+        })
+        .AddHttpMessageHandler<PropagadorDeCorrelationId>()
+        .AddResilienceHandler("estoque-compensacao", construtor =>
+        {
+            construtor.AddTimeout(TimeSpan.FromSeconds(5));
+            construtor.AddRetry(RetentativaDeFalhaTransitoria());
+        });
+
         services.AddHttpClient<ClienteDeEstoque>(cliente =>
         {
             cliente.BaseAddress = new Uri(endereco);
@@ -147,26 +174,7 @@ public static class RegistroDoClienteDeEstoque
             // Timeout por tentativa, menor que o timeout total do HttpClient.
             construtor.AddTimeout(TimeSpan.FromSeconds(5));
 
-            construtor.AddRetry(new HttpRetryStrategyOptions
-            {
-                MaxRetryAttempts = 3,
-                BackoffType = DelayBackoffType.Exponential,
-                UseJitter = true,
-                Delay = TimeSpan.FromMilliseconds(300),
-
-                // O ponto central do requisito obrigatório 2: só falha
-                // transitória é retentada. 422 e 409 passam direto — retentar
-                // um erro de negócio desperdiça tempo e piora a experiência.
-                ShouldHandle = argumentos => ValueTask.FromResult(
-                    argumentos.Outcome.Exception is HttpRequestException or TimeoutException
-                    || argumentos.Outcome.Result is { StatusCode:
-                        HttpStatusCode.RequestTimeout or
-                        HttpStatusCode.TooManyRequests or
-                        HttpStatusCode.InternalServerError or
-                        HttpStatusCode.BadGateway or
-                        HttpStatusCode.ServiceUnavailable or
-                        HttpStatusCode.GatewayTimeout })
-            });
+            construtor.AddRetry(RetentativaDeFalhaTransitoria());
 
             // Circuit breaker: se o Estoque está fora, para de martelá-lo e
             // falha rápido, devolvendo o erro ao usuário sem esperar o timeout.
@@ -181,6 +189,29 @@ public static class RegistroDoClienteDeEstoque
 
         return services;
     }
+
+    /// <summary>
+    /// O ponto central do requisito obrigatório 2: só falha transitória é
+    /// retentada. 422 e 409 passam direto — retentar um erro de negócio
+    /// desperdiça tempo e piora a experiência.
+    /// </summary>
+    private static HttpRetryStrategyOptions RetentativaDeFalhaTransitoria() => new()
+    {
+        MaxRetryAttempts = 3,
+        BackoffType = DelayBackoffType.Exponential,
+        UseJitter = true,
+        Delay = TimeSpan.FromMilliseconds(300),
+
+        ShouldHandle = argumentos => ValueTask.FromResult(
+            argumentos.Outcome.Exception is HttpRequestException or TimeoutException
+            || argumentos.Outcome.Result is { StatusCode:
+                HttpStatusCode.RequestTimeout or
+                HttpStatusCode.TooManyRequests or
+                HttpStatusCode.InternalServerError or
+                HttpStatusCode.BadGateway or
+                HttpStatusCode.ServiceUnavailable or
+                HttpStatusCode.GatewayTimeout })
+    };
 }
 
 /// <summary>
