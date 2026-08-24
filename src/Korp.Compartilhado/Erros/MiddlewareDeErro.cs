@@ -45,9 +45,13 @@ public static class MiddlewareDeErro
             problema.Extensions["correlationId"] = contexto.TraceIdentifier;
 
             // Detalhes estruturados que o frontend usa para montar a mensagem.
+            // Propriedades do tipo Exception ficam de fora: alem de nao
+            // interessarem ao cliente, quebram a serializacao do ProblemDetails
+            // e fariam o proprio handler de erro falhar.
             if (excecao is ExcecaoDeDominio dominio)
                 foreach (var propriedade in dominio.GetType().GetProperties()
-                             .Where(p => p.DeclaringType == dominio.GetType()))
+                             .Where(p => p.DeclaringType == dominio.GetType()
+                                         && !typeof(Exception).IsAssignableFrom(p.PropertyType)))
                     problema.Extensions[char.ToLowerInvariant(propriedade.Name[0]) + propriedade.Name[1..]]
                         = propriedade.GetValue(dominio);
 
