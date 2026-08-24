@@ -114,6 +114,23 @@ public static class EndpointsDeNota
             return Results.Ok(await servico.Imprimir(id, chave.ToString(), ct));
         });
 
+        grupo.MapGet("/{id:guid}/pdf", async (
+            Guid id,
+            FaturamentoDbContext contexto,
+            GeradorDePdf gerador,
+            CancellationToken ct) =>
+        {
+            var nota = await BuscarNota(contexto, id, ct);
+
+            if (nota.Status != StatusDaNota.Fechada)
+                throw new ConflitoDeEstadoException(
+                    "nota_nao_esta_fechada",
+                    "O documento só fica disponível após a impressão da nota.");
+
+            return Results.File(
+                gerador.Gerar(nota), "application/pdf", $"nota-{nota.Numero:D6}.pdf");
+        });
+
         return app;
     }
 
