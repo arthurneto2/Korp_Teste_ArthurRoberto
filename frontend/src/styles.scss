@@ -37,3 +37,52 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+
+.notificacao-erro {
+  --mdc-snackbar-container-color: #b3261e;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+
+.notificacao-sucesso {
+  --mdc-snackbar-container-color: #2e7d32;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+
+.cabecalho-da-pagina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+
+  h1 { font-size: 1.5rem; margin: 0; }
+}
+
+.vazio {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+table { width: 100%; }
+
+// Usado pelos diálogos, que não compartilham o escopo de estilo das páginas.
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 380px;
+  padding-top: 0.5rem;
+}
+
+.etiqueta {
+  margin-left: 0.75rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+
+  &.status-aberta { background: #e3f2fd; color: #0d47a1; }
+  &.status-processando { background: #fff8e1; color: #e65100; }
+  &.status-fechada { background: #e8f5e9; color: #1b5e20; }
+}
