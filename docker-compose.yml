@@ -61,7 +61,6 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Faturamento: "Host=postgres-faturamento;Port=5432;Database=${POSTGRES_FATURAMENTO_DB:-faturamento};Username=${POSTGRES_FATURAMENTO_USER:-korp};Password=${POSTGRES_FATURAMENTO_PASSWORD:-korp}"
       Servicos__Estoque: "http://estoque-service:8080"
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "5002:8080"
     depends_on:
